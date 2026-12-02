@@ -1,0 +1,51 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: leonorbet-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: leonorbet
+      POSTGRES_PASSWORD: leonorbet_royal_pass
+      POSTGRES_DB: leonorbet
+    ports:
+      - "5432:5432"
+    volumes:
+      - leonorbet_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U leonorbet -d leonorbet"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: leonorbet-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build: .
+    container_name: leonorbet-app
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://leonorbet:leonorbet_royal_pass@postgres:5432/leonorbet?schema=public
+      REDIS_URL: redis://redis:6379
+      APP_SECRET: ${APP_SECRET:-leonorbet-royal-production-secret-change-me}
+      PORT: 3000
+      HOSTNAME: 0.0.0.0
+    ports:
+      - "3000:3000"
+
+volumes:
+  leonorbet_pgdata:

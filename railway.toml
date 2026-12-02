@@ -1,0 +1,17 @@
+# 👑 LEONORBET (لئونوربت) — Railway build & deploy configuration
+# Docs: https://docs.railway.com/reference/config-as-code
+#
+# No build-time DATABASE_URL is needed: `next build` never touches the database.
+# The start command waits for PostgreSQL, pushes the Prisma schema, seeds demo
+# data (idempotent), then boots the Next.js + WebSocket server.
+
+[build]
+builder = "DOCKERFILE"
+dockerfilePath = "Dockerfile"
+
+[deploy]
+startCommand = "sh ./docker-entrypoint.sh"
+healthcheckPath = "/api/health"
+healthcheckTimeout = 300
+restartPolicyType = "ON_FAILURE"
+restartPolicyMaxRetries = 10
